@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block title %}Thank you · Smart Farm Protection{% endblock %}{% block content %}
+<style>
+.bye{display:flex;justify-content:center;padding:26px 0 40px}
+.bye-card{width:min(640px,100%);background:rgba(255,255,255,.97);border:1px solid #d9e6d8;border-radius:24px;padding:42px 38px 34px;text-align:center;box-shadow:0 18px 45px rgba(32,55,44,.13)}
+.bye-ico{width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,#e3f1e5,#f6efd2);display:grid;place-items:center;font-size:38px;margin:0 auto 18px}
+.bye-card .eyebrow{display:inline-block;background:#e3f1e5;padding:5px 12px;border-radius:20px}
+.bye-card h1{font-size:clamp(28px,4.4vw,38px);margin:14px 0 12px;letter-spacing:-.8px}
+.bye-card p{color:#4e6458;font-size:17px;line-height:1.65;margin:0 auto 14px;max-width:520px}
+.bye-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:20px 0 26px}
+.bye-chips span{background:#f1f7ee;border:1px solid #d8e8d3;color:#276749;font-weight:700;font-size:13px;padding:7px 12px;border-radius:30px}
+.bye-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.bye-btns a{padding:13px 22px;border-radius:11px;font-weight:750;text-decoration:none}
+.bye-primary{background:#276749;color:#fff;box-shadow:0 6px 14px rgba(39,103,73,.25)}
+.bye-ghost{background:#eef3ec;color:#276749;border:1px solid #d3e0d2}
+.bye-sign{margin-top:26px;color:#7a8a80;font-size:14px}
+</style>
+<div class="bye"><section class="bye-card">
+<div class="bye-ico">🌾</div>
+<span class="eyebrow">LOGGED OUT SAFELY</span>
+<h1>Thank you{% if name %}, {{ name }}{% endif %}!</h1>
+<p>Every alert you answer protects your animals, your crops and the people who depend on them. It was a pleasure watching over your farm with you today.</p>
+<p>Smart Farm Protection brings AI animal detection, instant alerts and clear records together in one simple system, built so that farmers can rest a little easier.</p>
+<div class="bye-chips"><span>🐾 Live AI detection</span><span>🔔 Siren &amp; Telegram alerts</span><span>📡 Fence sensors</span><span>🗂️ Incident records</span></div>
+<div class="bye-btns"><a class="bye-primary" href="{{ url_for('login') }}">Log in again</a><a class="bye-ghost" href="{{ url_for('index') }}">Back to home</a></div>
+<div class="bye-sign">See you soon, and stay safe. 🌿</div>
+</section></div>
+{% endblock %}

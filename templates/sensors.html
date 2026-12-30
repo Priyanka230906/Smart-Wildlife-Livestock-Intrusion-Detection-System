@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% block title %}Sensors · Smart Farm Protection{% endblock %}{% block content %}
+<div class="page-heading"><div><span class="eyebrow">EARLY WARNING</span><h1>Sensors</h1><p class="muted">Motion sensors along the fence tell the system that something is coming before the camera can see it.</p></div>
+</div>
+<div class="grid two">
+<article class="card"><h2>Add a sensor</h2>
+<form method="post" class="form">
+<label>Sensor name<input type="text" name="name" placeholder="North fence sensor" required maxlength="80"></label>
+<label>Where is it? (optional)<input type="text" name="zone" placeholder="North boundary, near the gate" maxlength="120"></label>
+<button class="button">Add sensor</button>
+</form>
+<p class="muted">Each sensor gets its own secret key. The key is put in the sensor board, so only your sensors can send warnings.</p></article>
+<article class="card"><h2>How it works</h2>
+<ol>
+<li>A small board with a motion sensor sits at the fence and sends a short message to this system over the farm Wi-Fi.</li>
+<li>The Control room shows a yellow <strong>EARLY WARNING</strong>, and your phone gets a Telegram message.</li>
+<li>If you tick the box in Settings, the cameras start watching by themselves.</li>
+<li>When the camera sees the animal, the normal red alert, siren and photo follow.</li>
+</ol>
+<p class="muted">A sensor cannot tell which animal it is, so the camera still confirms it. Low-cost motion sensors reach only a few metres, so place them near gaps and paths.</p></article>
+</div>
+<section class="card" style="margin-top:18px"><h2>Your sensors</h2>
+{% if sensors %}<div class="table-wrap"><table><tr><th>Name</th><th>Where</th><th>Secret key</th><th>Last movement</th><th></th></tr>
+{% for s in sensors %}<tr><td>{{ s.name }}</td><td>{{ s.zone or "-" }}</td><td><code style="font-size:12px;word-break:break-all">{{ s.api_key }}</code></td><td>{{ s.last }}</td>
+<td style="white-space:nowrap"><form method="post" action="{{ url_for('sensor_simulate', sensor_id=s.id) }}" style="display:inline"><button class="button secondary">Simulate movement</button></form>
+<form method="post" action="{{ url_for('sensor_delete', sensor_id=s.id) }}" style="display:inline" onsubmit="return confirm('Remove this sensor?')"><button class="button secondary">Remove</button></form></td></tr>{% endfor %}</table></div>
+<p class="muted">"Simulate movement" does exactly what a real sensor does, so you can try the early warning without any hardware.</p>
+{% else %}<p class="muted">No sensors yet. Add one above.</p>{% endif %}</section>
+<section class="card" style="margin-top:18px"><h2>Recent movements</h2>
+{% if history %}<div class="table-wrap"><table><tr><th>Sensor</th><th>Time</th></tr>{% for h in history %}<tr><td>{{ h.name }}</td><td>{{ h.created_at }}</td></tr>{% endfor %}</table></div>
+{% else %}<p class="muted">Nothing recorded yet.</p>{% endif %}</section>
+<section class="card" style="margin-top:18px"><h2>Connecting a real sensor board (ESP32)</h2>
+<ol>
+<li>Wire a PIR motion sensor to an ESP32: sensor VCC to 5V (VIN), GND to GND, OUT to pin 27.</li>
+<li>Open <code>esp32_sensor.ino</code> in the Arduino IDE and fill in your Wi-Fi name, password, the farm computer's address and this sensor's key.</li>
+<li>Start this program with <code>set SMART_FARM_HOST=0.0.0.0</code> in <code>start_farm.bat</code>, so devices on the farm Wi-Fi can reach it. Use a Wi-Fi with a password.</li>
+<li>Upload the sketch. A PIR sensor needs about a minute to warm up after power-on.</li>
+</ol>
+<p class="muted">To test the connection without a board, run <code>python simulate_sensor.py YOUR_KEY</code> on any computer on the same network.</p></section>
+{% endblock %}

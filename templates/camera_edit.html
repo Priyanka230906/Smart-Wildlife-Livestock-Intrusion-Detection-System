@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Edit camera · Smart Farm Protection{% endblock %}{% block content %}
+<div class="page-heading"><div><span class="eyebrow">REAL CAMERA SETUP</span><h1>Edit camera</h1><p class="muted">Change the name, location, type or link of this camera. If it is running, it restarts with the new details.</p></div></div>
+<section class="grid two"><article class="card"><h2>{{ cam.name or "Camera" }}</h2>
+<form method="post" class="form">
+<label>Camera name<input name="name" value="{{ cam.name }}" placeholder="North field camera" required></label>
+<label>Farm zone / location<input name="location" value="{{ cam.location or '' }}" placeholder="North boundary"></label>
+<label>Camera type<select name="camera_type">{% for t in types %}<option{% if t == cam.camera_type %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+<label>Stream URL<input name="stream_url" value="{{ cam.stream_url }}" placeholder="rtsp://camera-address/stream" required></label>
+<button class="button full">Save changes</button>
+<a class="button secondary full" href="{{ url_for('cameras') }}" style="text-align:center;margin-top:8px">Cancel</a>
+</form></article>
+<article class="card"><h2>What can I write as the link?</h2>
+<p><strong>Laptop webcam:</strong> the number <code>0</code></p>
+<p><strong>Recorded video:</strong> the full path of the file, for example <code>C:\SmartFarm\SmartFarmProtection\demo_videos\farm-camera-1.mp4</code>. Quote marks at the start and end are removed for you.</p>
+<p><strong>IP camera:</strong> its stream address, for example <code>rtsp://username:password@192.168.1.64:554/stream1</code></p>
+<p class="muted">Do not share camera passwords or show the link publicly.</p></article></section>{% endblock %}

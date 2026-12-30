@@ -1,0 +1,101 @@
+{% extends "base.html" %}{% block title %}Control room · Smart Farm Protection{% endblock %}{% block content %}
+<style>
+.cr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px;margin:18px 0}
+.cr-tile{background:#0f1720;color:#e8eef5;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.cr-head{display:flex;justify-content:space-between;align-items:center;padding:12px 14px}
+.cr-view{position:relative;background:#05080c;aspect-ratio:16/9}
+.cr-view img{width:100%;height:100%;object-fit:cover;display:block}
+.cr-off{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#6c7a89;font-size:15px}
+.cr-foot{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;color:#9fb0c2}
+.cr-badge{font-size:12px;font-weight:700;letter-spacing:.5px;padding:4px 10px;border-radius:999px;background:#33404d;color:#cfd8e3}
+.cr-badge.clear{background:#2c4a63;color:#cfe7ff}.cr-badge.livestock{background:#1f7a46;color:#e6ffee}
+.cr-badge.person{background:#7a3fa0;color:#f6e9ff}.cr-badge.connecting{background:#8a6a1f;color:#fff2cf}
+.cr-badge.error{background:#7a2f2f;color:#ffe3e3}
+.cr-badge.checking{background:#5b6b7a;color:#fff}
+.cr-badge.intrusion{background:#d83b3b;color:#fff;animation:crp .6s infinite alternate}
+@keyframes crp{from{opacity:1}to{opacity:.55}}
+.cr-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.cr-stat{background:var(--card,#fff);border-radius:14px;padding:14px 16px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.cr-stat b{display:block;font-size:26px}
+.cr-feed .row{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(128,128,128,.25)}
+.cr-feed img{width:96px;height:60px;object-fit:cover;border-radius:8px}
+.cr-fd{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--card,#fff);border-radius:14px;padding:12px 16px;margin:14px 0;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.cr-esc{display:none;background:#c62828;color:#fff;border-radius:14px;padding:14px 18px;margin:14px 0;font-weight:700;animation:crp .6s infinite alternate}
+.cr-esc a{color:#fff;text-decoration:underline;margin-left:8px}
+.cr-warn{display:none;background:#f9a825;color:#222;border-radius:14px;padding:12px 18px;margin:14px 0;font-weight:700;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.cr-warn .button{background:#222;color:#fff;border:0;white-space:nowrap}
+</style>
+<div class="page-heading"><div><span class="eyebrow">MONITORING CENTRE</span><h1>Control room</h1><p class="muted">Cameras are watched automatically in the background. Alerts reach the farmer through the siren, the incident log and Telegram.</p></div>
+<div><button class="button" onclick="act('start','all')">Start all cameras</button> <button class="button secondary" onclick="act('stop','all')">Stop all</button></div></div>
+<div class="cr-warn" id="warn"><span id="warn-text"></span><button class="button" id="warn-dismiss" onclick="dismissWarning()">Dismiss warning</button></div>
+<div class="cr-esc" id="esc"><span id="esc-text"></span> <a id="esc-call" href="tel:{{ forest_tel }}">Call the forest department now</a></div>
+<div class="cr-fd"><strong>Forest department helpline:</strong> <span id="fd-num">{{ forest_helpline }}</span> <a class="button" id="fd-call" href="tel:{{ forest_tel }}">Call now</a> <a class="button secondary" href="{{ url_for('safety_guide_page') }}">Safe deterrent guide</a> <span class="muted">Stay indoors and do not approach the animal.</span></div>
+<div class="cr-stats">
+<div class="cr-stat"><span class="muted">Cameras online</span><b id="st-online">0</b></div>
+<div class="cr-stat"><span class="muted">Intrusion alerts (this session)</span><b id="st-alerts">0</b></div>
+<div class="cr-stat"><span class="muted">Last alert</span><b id="st-last" style="font-size:18px">None yet</b></div>
+<div class="cr-stat"><span class="muted">System status</span><b id="st-sys" style="font-size:18px">Idle</b></div>
+</div>
+<div class="cr-grid">
+{% for c in cams %}<div class="cr-tile"><div class="cr-head"><strong>{{ c.name }}</strong><span class="cr-badge" id="badge-{{ c.id }}">OFFLINE</span></div>
+<div class="cr-view"><img id="img-{{ c.id }}" alt=""><div class="cr-off" id="off-{{ c.id }}">Camera offline</div></div>
+<div class="cr-foot"><small>{{ c.detail }}</small><button class="button secondary" id="btn-{{ c.id }}" onclick="toggle('{{ c.id }}')">Start</button></div></div>{% endfor %}
+</div>
+<section class="card cr-feed"><h2>Live alert feed</h2><div id="feed"><p class="muted">No alerts yet. Start a camera to begin monitoring.</p></div></section>
+<script>
+var LABEL={offline:"OFFLINE",connecting:"CONNECTING",clear:"ALL CLEAR",livestock:"LIVESTOCK",person:"HUMAN",intrusion:"INTRUSION",checking:"CHECKING",error:"ERROR"};
+var running={}, shown={}, looping={}, feedKey="";
+var gotFrame={};
+function frameLoop(id, img){          // fetch the newest picture again and again; never queue old ones
+  if(looping[id]) return; looping[id]=true; gotFrame[id]=false;
+  (function next(){
+    if(!running[id]){ looping[id]=false; return; }
+    var t0=Date.now();
+    img.onload=function(){ gotFrame[id]=true; setTimeout(next, Math.max(0, 70-(Date.now()-t0))); };
+    img.onerror=function(){ img.removeAttribute("src"); setTimeout(next, 200); };   // no picture yet: no broken-image icon
+    img.src="/camera_frame/"+id+"?t="+t0;
+  })();
+}
+function act(a,id){return fetch("{{ url_for('control_action') }}",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:a,id:id})}).then(function(r){return r.json()}).then(function(j){if(j.message){alert(j.message);} poll();});}
+function toggle(id){act(running[id]?"stop":"start",id);}
+function dismissWarning(){var w=document.getElementById("warn"); w.style.display="none"; fetch("{{ url_for('sensor_dismiss') }}",{method:"POST"}).then(function(){poll();}).catch(function(){});}
+function poll(){
+  fetch("{{ url_for('control_status') }}").then(function(r){return r.json()}).then(function(j){
+    var online=0;
+    j.cameras.forEach(function(c){
+      var b=document.getElementById("badge-"+c.id), img=document.getElementById("img-"+c.id),
+          off=document.getElementById("off-"+c.id), btn=document.getElementById("btn-"+c.id);
+      if(!b) return;
+      b.textContent=LABEL[c.state]||c.state.toUpperCase(); b.className="cr-badge "+c.state;
+      if(c.running){ online++; if(!shown[c.id]){ shown[c.id]=true; running[c.id]=true; frameLoop(c.id, img); }
+        if(c.state==="error"){ off.style.display="flex"; off.textContent=c.error||"Error"; }
+        else if(!gotFrame[c.id]){ off.style.display="flex"; off.textContent="Starting camera..."; }
+        else { off.style.display="none"; }
+        btn.textContent="Stop"; }
+      else { if(shown[c.id]){ running[c.id]=false; gotFrame[c.id]=false; img.onload=img.onerror=null; img.removeAttribute("src"); shown[c.id]=false; } off.style.display="flex"; off.textContent=c.error||"Camera offline"; btn.textContent="Start"; }
+      running[c.id]=c.running;
+    });
+    document.getElementById("st-online").textContent=online;
+    document.getElementById("st-alerts").textContent=j.events.length;
+    document.getElementById("st-last").textContent=j.events.length?(j.events[0].animals+" at "+j.events[0].time):"None yet";
+    document.getElementById("st-sys").textContent=j.overall==="intrusion"?"INTRUSION":(online?"Monitoring":"Idle");
+    var f=document.getElementById("feed");
+    var key=JSON.stringify(j.events.map(function(e){return [e.kind,e.time,e.camera,e.animals];}));
+    if(j.events.length && key!==feedKey){ feedKey=key; f.innerHTML=j.events.map(function(e){
+        if(e.kind==="sensor"){ return '<div class="row"><div style="font-size:30px;width:96px;text-align:center">&#128225;</div><div><strong style="color:#b26a00">EARLY WARNING</strong><br>'+e.text+'<br><small class="muted">'+e.camera+' · '+e.time+'</small></div></div>'; }
+        if(e.kind==="escalation"){ return '<div class="row"><div style="font-size:30px;width:96px;text-align:center">&#9888;</div><div><strong style="color:#c62828">ESCALATION</strong><br>'+e.text+'<br><small class="muted">'+e.camera+' · '+e.time+'</small></div></div>'; }
+        return '<div class="row"><img src="/uploads/'+e.image+'"><div><strong>'+e.animals+'</strong> detected<br>'+(e.tip?'<span>'+e.tip+'</span><br>':'')+'<small class="muted">'+e.camera+' · '+e.time+'</small></div></div>';}).join(""); }
+    var warn=document.getElementById("warn");
+    if(j.sensors && j.sensors.length){ document.getElementById("warn-text").textContent="EARLY WARNING: movement detected by "+j.sensors.map(function(s){return s.name+(s.zone?" ("+s.zone+")":"")+" "+s.seconds_ago+" s ago";}).join("; ")+". An animal may be approaching."; warn.style.display="flex"; }
+    else { warn.style.display="none"; }
+    var longest=0; j.cameras.forEach(function(c){ longest=Math.max(longest, c.intrusion_seconds||0); });
+    var esc=document.getElementById("esc");
+    document.getElementById("fd-num").textContent=j.forest_helpline; document.getElementById("fd-call").href="tel:"+j.forest_tel; document.getElementById("esc-call").href="tel:"+j.forest_tel;
+    if(j.escalation_seconds>0 && longest>=j.escalation_seconds){ document.getElementById("esc-text").textContent="ESCALATION: an intruder has stayed in view for "+longest+" seconds. Call the forest department ("+j.forest_helpline+")."; esc.style.display="block"; }
+    else { esc.style.display="none"; }
+    setAlert(j.overall);
+  }).catch(function(){});
+}
+setInterval(poll,800); poll();
+</script>
+{% endblock %}

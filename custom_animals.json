@@ -1,0 +1,28 @@
+{
+  "_help": "This file adds animals WITHOUT any training. Names under intruders get a red box and an alert, names under livestock get a green box. Add a short description for each one. 'min_conf' (optional) lowers how sure the AI must be for an animal that is hard to see, for example a bird. Save the file and restart the program.",
+  "intruders": [
+    "nilgai",
+    "peacock",
+    "porcupine",
+    "gaur"
+  ],
+  "livestock": [
+    "rabbit"
+  ],
+  "descriptions": {
+    "nilgai": "a nilgai or blue bull, a large dark grey Indian antelope with a tall horse-like body, a mane on the neck, two short pointed horns and a white patch on the throat, not a cow and not a horse",
+    "peacock": "a peacock, a large bird with a long colourful tail and a blue neck",
+    "porcupine": "a porcupine, a rodent covered in long black and white quills",
+    "gaur": "a gaur, a huge dark brown wild Indian bison with white lower legs",
+    "rabbit": "a rabbit, a small domestic animal with long ears"
+  },
+  "min_conf": {
+    "peacock": 0.3,
+    "porcupine": 0.35
+  },
+  "guide_group": {
+    "nilgai": "crop_raider",
+    "peacock": "crop_raider",
+    "porcupine": "crop_raider"
+  }
+}

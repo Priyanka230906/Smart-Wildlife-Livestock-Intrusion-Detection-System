@@ -1,0 +1,101 @@
+{% extends "base.html" %}{% block title %}{{ 'Create account' if mode=='register' else ('Reset password' if mode=='forgot' else 'Login') }} · Smart Farm Protection{% endblock %}{% block content %}
+<style>
+/* ---- Login / Create account page design (this page only) ---- */
+body{background:linear-gradient(180deg,#e3f0f4 0%,#eef6ee 45%,#f4f7f1 100%) fixed}
+.farm-bg{position:fixed;left:0;right:0;bottom:0;height:46vh;min-height:260px;z-index:-1;pointer-events:none}
+.farm-bg svg{width:100%;height:100%;display:block}
+.auth-wrap{padding:18px 0 40px}
+.auth-card{width:min(450px,100%);padding:36px 34px 28px;border-radius:20px;border:1px solid #d9e6d8;background:rgba(255,255,255,.96);box-shadow:0 18px 45px rgba(32,55,44,.13)}
+.auth-card .eyebrow{display:inline-block;background:#e3f1e5;padding:5px 11px;border-radius:20px}
+.auth-card h1{font-size:clamp(28px,4vw,34px);letter-spacing:-.6px;margin:14px 0 6px}
+.auth-card .form{margin-top:20px;gap:16px}
+.auth-card .form input{padding:12px 14px;border:1px solid #c9d8cb;border-radius:10px;background:#fbfdfb;transition:border-color .15s,box-shadow .15s}
+.auth-card .form input:focus{outline:none;border-color:#276749;box-shadow:0 0 0 3px #cfe8d6;background:#fff}
+.auth-card .form .check input{accent-color:#276749}
+.auth-card .button.full{padding:13px 18px;border-radius:10px;font-size:16px;margin-top:6px;box-shadow:0 6px 14px rgba(39,103,73,.25)}
+.auth-switch{margin:22px 0 0;padding-top:18px;border-top:1px solid #e3ebe2;text-align:center;font-size:14px;color:#66766c}
+.auth-switch a{color:#276749;font-weight:800;text-decoration:none;border-bottom:2px solid #bfdcc7;padding-bottom:1px}
+.auth-switch a:hover{border-bottom-color:#276749}
+.container{min-height:auto}.flashes{width:min(450px,100%);margin:0 auto 14px}.flash{box-shadow:0 4px 12px rgba(32,55,44,.08);border:1px solid #cfe5d3}
+@media(max-width:520px){.auth-card{padding:28px 20px 22px}.farm-bg{height:34vh}}
+
+.auth-card .form select{width:100%;border:1px solid #c9d8cb;background:#fbfdfb;border-radius:10px;padding:12px 14px;font:inherit;color:var(--ink)}
+.auth-card .form select:focus{outline:none;border-color:#276749;box-shadow:0 0 0 3px #cfe8d6;background:#fff}
+.auth-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:-4px}
+.auth-row .check{margin:0}
+.forgot-link{font-size:14px;font-weight:700;color:#276749;text-decoration:none}
+.forgot-link:hover{text-decoration:underline}
+.rules{list-style:none;margin:-6px 0 0;padding:12px 14px;background:#f3f8f1;border:1px solid #dbe8d7;border-radius:10px;display:grid;grid-template-columns:1fr 1fr;gap:5px 14px;font-size:13px;color:#66766c}
+.rules li{display:flex;gap:7px;align-items:center}
+.rules li::before{content:"○";font-weight:800;color:#a8b8ac}
+.rules li.ok{color:#1f6b45;font-weight:650}
+.rules li.ok::before{content:"✓";color:#1f8a52}
+.q-box{background:#eef6ea;border:1px solid #d3e6cd;border-radius:12px;padding:13px 15px;font-weight:700;color:#20372c}
+.q-box small{display:block;font-weight:700;letter-spacing:1.2px;font-size:11px;color:#276749;margin-bottom:3px}
+.hint{font-size:12.5px;color:#66766c;font-weight:500}
+@media(max-width:520px){.rules{grid-template-columns:1fr}}
+</style>
+<div class="farm-bg" aria-hidden="true">
+<svg viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+<circle cx="1180" cy="90" r="46" fill="#f7dc96" opacity=".9"/>
+<g fill="#fff" opacity=".85"><ellipse cx="250" cy="70" rx="60" ry="15"/><ellipse cx="290" cy="58" rx="40" ry="14"/><ellipse cx="760" cy="40" rx="55" ry="12"/><ellipse cx="795" cy="30" rx="34" ry="11"/></g>
+<path d="M0 230 Q220 150 460 215 T940 200 T1440 190 V400 H0Z" fill="#cfe5cc"/>
+<path d="M0 285 Q300 215 620 275 T1240 255 T1440 262 V400 H0Z" fill="#a9d0a6"/>
+<g transform="translate(1040 190)"><rect x="0" y="22" width="78" height="54" fill="#c9805a"/><path d="M-6 24 L39 -8 L84 24Z" fill="#8e5d3b"/><rect x="28" y="42" width="22" height="34" fill="#f6efe0"/><path d="M28 42 L50 76 M50 42 L28 76" stroke="#c9805a" stroke-width="2"/></g>
+<path d="M0 335 Q380 275 760 325 T1440 305 V400 H0Z" fill="#7fb283"/>
+<g stroke="#5f9a69" stroke-width="3" fill="none" stroke-linecap="round" opacity=".9">
+<path d="M-20 372 Q380 318 780 362 T1460 345"/><path d="M-20 392 Q380 342 780 384 T1460 368"/></g>
+<g stroke="#4f8a5c" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".7">
+<path d="M-20 352 Q380 298 780 344 T1460 326"/></g>
+<g fill="#4f8a5c"><rect x="140" y="288" width="5" height="26"/><circle cx="142" cy="282" r="18"/><rect x="1330" y="268" width="5" height="26"/><circle cx="1332" cy="262" r="16"/></g>
+<g stroke="#b99468" stroke-width="3" stroke-linecap="round"><path d="M300 330 v-26 M322 328 v-26 M344 326 v-26 M366 324 v-26 M288 316 H378 M288 326 H378"/></g>
+</svg></div>
+<div class="auth-wrap"><section class="card auth-card"><span class="eyebrow">SMART FARM PROTECTION</span>
+{% if mode=='forgot' %}
+<h1>{{ 'Reset your password' if step=='reset' else 'Forgot your password?' }}</h1>
+<p class="muted">{{ 'Answer your security question, then choose a new password.' if step=='reset' else 'No problem. Enter your registered email address and we will ask your security question.' }}</p>
+<form method="post" class="form">
+{% if step=='reset' %}
+<input type="hidden" name="stage" value="reset"><input type="hidden" name="email" value="{{ email }}">
+<div class="q-box"><small>YOUR SECURITY QUESTION</small>{{ question }}</div>
+<label>Your answer<input name="security_answer" autocomplete="off" required autofocus></label>
+<label>New password<input type="password" name="password" minlength="8" autocomplete="new-password" required></label>
+<ul class="rules" id="rules"><li data-r="len">8+ characters</li><li data-r="let">A letter</li><li data-r="num">A number</li><li data-r="sym">A symbol (! @ # $ %)</li></ul>
+<label>Confirm new password<input type="password" name="confirm_password" minlength="8" autocomplete="new-password" required></label>
+<button class="button full" type="submit">Change password</button>
+{% else %}
+<input type="hidden" name="stage" value="email">
+<label>Email address<input type="email" name="email" value="{{ email }}" autocomplete="email" required autofocus></label>
+<button class="button full" type="submit">Continue</button>
+{% endif %}
+</form>
+<p class="auth-switch">Remembered it? <a href="{{ url_for('login') }}">Back to log in</a></p>
+{% else %}
+<h1>{{ 'Create your account' if mode=='register' else 'Welcome back' }}</h1><p class="muted">{{ 'Your farm monitoring starts here.' if mode=='register' else 'Log in to continue to your dashboard.' }}</p>
+<form method="post" class="form">
+{% if mode=='register' %}<label>Full name<input name="full_name" value="{{ (form or {}).get('full_name','') }}" autocomplete="name" required></label>{% endif %}
+<label>Email address<input type="email" name="email" value="{{ (form or {}).get('email','') if mode=='register' else '' }}" autocomplete="email" required></label>
+{% if mode=='register' %}<label>Phone number (optional)<input name="phone" value="{{ (form or {}).get('phone','') }}" autocomplete="tel"></label>{% endif %}
+<label>Password<input type="password" name="password" minlength="8" autocomplete="{{ 'new-password' if mode=='register' else 'current-password' }}" required></label>
+{% if mode=='register' %}
+<ul class="rules" id="rules"><li data-r="len">8+ characters</li><li data-r="let">A letter</li><li data-r="num">A number</li><li data-r="sym">A symbol (! @ # $ %)</li></ul>
+<label>Confirm password<input type="password" name="confirm_password" minlength="8" autocomplete="new-password" required></label>
+<label>Security question<select name="security_question" required><option value="">Choose a question…</option>{% for q in questions %}<option value="{{ q }}" {% if (form or {}).get('security_question')==q %}selected{% endif %}>{{ q }}</option>{% endfor %}</select><span class="hint">Used to reset your password if you ever forget it.</span></label>
+<label>Your answer<input name="security_answer" autocomplete="off" required></label>
+{% else %}
+<div class="auth-row"><label class="check"><input type="checkbox" name="remember" checked> Remember me on this device</label><a class="forgot-link" href="{{ url_for('forgot_password') }}">Forgot password?</a></div>
+{% endif %}
+<button class="button full" type="submit">{{ 'Create account' if mode=='register' else 'Log in' }}</button></form>
+<p class="auth-switch">{% if mode=='register' %}Already registered? <a href="{{ url_for('login') }}">Log in</a>{% else %}New here? <a href="{{ url_for('register') }}">Create an account</a>{% endif %}</p>
+{% endif %}
+</section></div>
+<script>
+(function(){
+  var pw=document.querySelector('input[name="password"]'), box=document.getElementById('rules');
+  if(!pw||!box||!pw.closest('.form').querySelector('input[name="confirm_password"]')) return;
+  var tests={len:function(v){return v.length>=8},let:function(v){return /[A-Za-z]/.test(v)},num:function(v){return /[0-9]/.test(v)},sym:function(v){return /[^A-Za-z0-9]/.test(v)}};
+  function check(){var v=pw.value;box.querySelectorAll('li').forEach(function(li){li.classList.toggle('ok',tests[li.dataset.r](v))});}
+  pw.addEventListener('input',check);check();
+})();
+</script>
+{% endblock %}

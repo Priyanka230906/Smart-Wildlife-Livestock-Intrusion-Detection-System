@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block title %}Incidents · Smart Farm Protection{% endblock %}{% block content %}
+<div class="page-heading"><div><span class="eyebrow">RECORDS</span><h1>Incident records</h1><p class="muted">Every intrusion that was detected, with the photo. Up to 200 are shown.</p></div>
+<a class="button secondary" href="{{ url_for('incidents_export', **f) }}">Download as CSV</a></div>
+<section class="card"><form method="get" class="form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end">
+<label>Animal<select name="animal"><option value="">All</option>{% for a in animals %}<option value="{{ a }}" {% if f.get('animal') == a %}selected{% endif %}>{{ a }}</option>{% endfor %}</select></label>
+<label>Camera or file<input type="text" name="source" value="{{ f.get('source', '') }}" placeholder="Farm Camera 3"></label>
+<label>Status<select name="status"><option value="">All</option><option value="Active" {% if f.get('status') == 'Active' %}selected{% endif %}>Active</option><option value="Resolved" {% if f.get('status') == 'Resolved' %}selected{% endif %}>Resolved</option></select></label>
+<label>From<input type="date" name="date_from" value="{{ f.get('date_from', '') }}"></label>
+<label>To<input type="date" name="date_to" value="{{ f.get('date_to', '') }}"></label>
+<div style="display:flex;gap:8px"><button class="button">Filter</button><a class="button secondary" href="{{ url_for('incidents') }}">Clear</a></div>
+</form>
+<p class="muted" style="margin-top:12px"><strong>{{ counts.Active + counts.Resolved }}</strong> incidents match &middot; <strong>{{ counts.Active }}</strong> active &middot; <strong>{{ counts.Resolved }}</strong> resolved</p></section>
+<section class="card" style="margin-top:16px">{% if incidents %}<div class="table-wrap"><table>
+<tr><th>Photo</th><th>Animal</th><th>Confidence</th><th>Source</th><th>Type</th><th>Status</th><th>Time</th><th></th></tr>
+{% for i in incidents %}<tr>
+<td>{% if i.image_name %}<a href="/uploads/{{ i.image_name }}" target="_blank"><img src="/uploads/{{ i.image_name }}" alt="" style="width:84px;height:54px;object-fit:cover;border-radius:6px"></a>{% else %}<span class="muted">-</span>{% endif %}</td>
+<td>{{ i.animal }}</td><td>{{ '%.0f'|format(i.confidence*100) }}%</td><td>{{ i.source_name or '-' }}</td><td>{{ i.source_type }}</td>
+<td><strong style="color:{{ '#1f7a46' if i.incident_status == 'Resolved' else '#c62828' }}">{{ i.incident_status }}</strong></td><td>{{ i.created_at }}</td>
+<td style="white-space:nowrap"><form method="post" action="{{ url_for('incident_status', iid=i.id) }}" style="display:inline"><input type="hidden" name="action" value="{{ 'reopen' if i.incident_status == 'Resolved' else 'resolve' }}"><button class="button secondary">{{ 'Reopen' if i.incident_status == 'Resolved' else 'Mark resolved' }}</button></form>
+<form method="post" action="{{ url_for('incident_delete', iid=i.id) }}" style="display:inline" onsubmit="return confirm('Delete this incident record?')"><button class="button secondary">Delete</button></form></td></tr>{% endfor %}
+</table></div>{% else %}<p class="muted">No incidents match.</p>{% endif %}</section>
+{% endblock %}

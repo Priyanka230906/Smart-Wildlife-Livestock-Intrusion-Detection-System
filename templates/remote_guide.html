@@ -1,0 +1,94 @@
+{% extends "base.html" %}{% block title %}Farm far from home · Smart Farm Protection{% endblock %}{% block content %}
+<div class="page-heading"><div><span class="eyebrow">DEPLOYMENT</span><h1>What if the farmer lives far from the farm?</h1><p class="muted">The system is installed at the farm, not at the farmer's house.</p></div></div>
+
+<section class="card"><h2>The answer in short</h2>
+<p>The camera and the small computer that analyses it sit together at the farm, on the farm's own Wi-Fi or a cable. The computer reaches the internet through a 4G SIM router. When an animal comes, the computer decides if it is livestock or an intruder, sounds the siren and lights at the farm by itself, and sends a Telegram alert with a photo to the farmer's phone, wherever the farmer is. The farmer's house does not need to be near the farm or on the same Wi-Fi.</p>
+<div style="margin-top:14px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 440" width="100%" style="max-width:640px;height:auto;display:block;margin:0 auto" role="img" aria-label="Computer at the farm, alerts to the farmer's phone" font-family="Arial,Helvetica,sans-serif">
+<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe9f5"/><stop offset="1" stop-color="#f4faf0"/></linearGradient>
+<marker id="ar" viewBox="0 0 10 10" markerWidth="4" markerHeight="4" refX="7" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f7a4a"/></marker></defs>
+<rect width="1120" height="440" rx="22" fill="#f4faf5"/>
+<!-- farm panel -->
+<rect x="20" y="20" width="520" height="400" rx="18" fill="url(#sk)" stroke="#cfe3d3"/>
+<path d="M20 300 Q150 255 290 290 T540 280 V402 Q540 420 522 420 H38 Q20 420 20 402Z" fill="#bfe0ad"/>
+<path d="M20 345 Q170 310 320 340 T540 332 V402 Q540 420 522 420 H38 Q20 420 20 402Z" fill="#9fd08a"/>
+<g stroke="#80b872" stroke-width="3" fill="none"><path d="M20 372 Q200 345 540 368"/><path d="M20 396 Q200 372 540 392"/></g>
+<text x="44" y="56" font-size="19" font-weight="700" fill="#14573a">AT THE FARM</text>
+<!-- camera on pole -->
+<rect x="96" y="150" width="9" height="170" rx="3" fill="#8c959f"/><rect x="82" y="312" width="38" height="10" rx="4" fill="#6f7882"/>
+<g transform="translate(60 118)"><rect width="74" height="32" rx="9" fill="#f2f5f7" stroke="#b8c1c9" stroke-width="2"/><circle cx="12" cy="16" r="10" fill="#26323b"/><circle cx="12" cy="16" r="5" fill="#3d5568"/><circle cx="62" cy="9" r="3.5" fill="#e53935"/></g>
+<text x="62" y="352" font-size="15" fill="#33463c" font-weight="700">Camera</text>
+<!-- computer -->
+<g transform="translate(205 215)"><rect width="150" height="96" rx="8" fill="#1d2a24"/><rect x="8" y="8" width="134" height="80" rx="4" fill="#d6efdc"/>
+<rect x="18" y="20" width="56" height="44" fill="#9fd08a"/><rect x="26" y="28" width="34" height="28" fill="none" stroke="#d83b3b" stroke-width="3"/>
+<rect x="84" y="22" width="48" height="8" rx="3" fill="#d83b3b"/><rect x="84" y="38" width="40" height="6" rx="3" fill="#7aa38a"/><rect x="84" y="50" width="30" height="6" rx="3" fill="#7aa38a"/>
+<rect x="-14" y="96" width="178" height="12" rx="5" fill="#8c959f"/></g>
+<text x="221" y="352" font-size="15" fill="#33463c" font-weight="700">Farm computer (AI)</text>
+<!-- siren -->
+<rect x="455" y="205" width="8" height="115" rx="3" fill="#8c959f"/><rect x="442" y="312" width="34" height="10" rx="4" fill="#6f7882"/>
+<g transform="translate(436 160)"><path d="M0 48 Q0 8 22 8 Q44 8 44 48Z" fill="#e53935"/><rect x="-4" y="46" width="52" height="10" rx="4" fill="#9e1c1a"/><circle cx="22" cy="28" r="6" fill="#ffb4ad"/></g>
+<g fill="none" stroke="#e53935" stroke-width="3" stroke-linecap="round" opacity=".85"><path d="M492 178q14 10 0 24"/><path d="M504 168q22 20 0 44"/><path d="M410 178q-14 10 0 24"/><path d="M398 168q-22 20 0 44"/></g>
+<text x="436" y="352" font-size="15" fill="#33463c" font-weight="700">Siren</text>
+<!-- camera to computer link -->
+<path d="M140 134 C190 134 230 170 262 210" stroke="#1f7a4a" stroke-width="3" fill="none" stroke-dasharray="8 7" marker-end="url(#ar)"/>
+<path d="M360 262 C395 262 405 240 430 226" stroke="#e53935" stroke-width="3" fill="none" stroke-dasharray="8 7" marker-end="url(#ar)"/>
+<!-- router -->
+<g transform="translate(570 230)"><rect x="0" y="40" width="96" height="44" rx="10" fill="#33463c"/><rect x="14" y="56" width="14" height="14" rx="3" fill="#7fc79a"/><rect x="34" y="56" width="14" height="14" rx="3" fill="#7fc79a"/><text x="58" y="68" font-size="17" font-weight="700" fill="#fff">4G</text>
+<rect x="14" y="0" width="6" height="42" rx="3" fill="#33463c"/><rect x="76" y="0" width="6" height="42" rx="3" fill="#33463c"/></g>
+<g fill="none" stroke="#1f7a4a" stroke-width="3" stroke-linecap="round"><path d="M602 214 q16 -14 32 0"/><path d="M592 202 q26 -24 52 0"/><path d="M582 190 q36 -34 72 0"/></g>
+<text x="566" y="338" font-size="15" font-weight="700" fill="#33463c">4G SIM router</text>
+<!-- arrows to phone -->
+<path d="M545 292 L568 292" stroke="#1f7a4a" stroke-width="3" fill="none" stroke-dasharray="8 7" marker-end="url(#ar)"/>
+<path d="M672 270 L768 270" stroke="#1f7a4a" stroke-width="3" fill="none" stroke-dasharray="8 7" marker-end="url(#ar)"/>
+<text x="690" y="252" font-size="14" fill="#1f7a4a" font-weight="700">photo + alert</text>
+<!-- phone panel -->
+<rect x="780" y="20" width="320" height="400" rx="18" fill="#eef6f0" stroke="#cfe3d3"/>
+<text x="804" y="56" font-size="19" font-weight="700" fill="#14573a">FARMER, ANYWHERE</text>
+<g transform="translate(850 80)"><rect width="180" height="320" rx="26" fill="#1d2a24"/><rect x="9" y="12" width="162" height="296" rx="18" fill="#ffffff"/><rect x="62" y="18" width="56" height="7" rx="3.5" fill="#1d2a24"/>
+<rect x="18" y="44" width="144" height="190" rx="12" fill="#fdecea" stroke="#e53935" stroke-width="2"/>
+<rect x="18" y="44" width="144" height="30" rx="12" fill="#d83b3b"/><rect x="18" y="60" width="144" height="14" fill="#d83b3b"/><text x="90" y="65" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">INTRUSION ALERT</text>
+<rect x="30" y="86" width="120" height="76" rx="8" fill="#9fd08a"/><ellipse cx="90" cy="130" rx="34" ry="22" fill="#6d7b82"/><rect x="62" y="112" width="56" height="40" fill="none" stroke="#e53935" stroke-width="3"/>
+<text x="90" y="186" font-size="14" font-weight="700" fill="#14573a" text-anchor="middle">Elephant</text><text x="90" y="205" font-size="12" fill="#5b6b63" text-anchor="middle">North field camera</text><text x="90" y="224" font-size="12" fill="#5b6b63" text-anchor="middle">02:14 AM</text>
+<rect x="30" y="254" width="120" height="30" rx="15" fill="#1f7a4a"/><text x="90" y="274" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">Call 1926</text></g>
+<!-- far house -->
+<g transform="translate(802 322)"><rect x="0" y="20" width="36" height="26" fill="#c9805a"/><path d="M-5 22 L18 2 L41 22Z" fill="#8e5d3b"/><rect x="14" y="30" width="9" height="16" fill="#f6efe0"/></g>
+<text x="800" y="384" font-size="11" fill="#5b6b63">Home,</text><text x="800" y="397" font-size="11" fill="#5b6b63">far away</text>
+</svg>
+</div></section>
+
+<section class="card" style="margin-top:18px"><h2>Why this works</h2>
+<ul>
+<li><strong>The detection happens at the farm.</strong> Video does not travel to the farmer; only small alerts and photos use the mobile connection, so it needs very little data.</li>
+<li><strong>The siren works by itself.</strong> The animal is scared even if nobody is at the farm.</li>
+<li><strong>More than one person can be warned.</strong> The farmer, a caretaker and a neighbour can all be on the Telegram list in Settings, so someone near the farm can react.</li>
+<li><strong>The farmer is told if the farm system stops.</strong> The farm computer sends a message when it starts and regular status messages, and an outside "heartbeat" service can alert the farmer if those stop.</li>
+</ul></section>
+
+<section class="card" style="margin-top:18px"><h2>What is needed at the farm</h2>
+<div class="table-wrap"><table><tr><th>Item</th><th>Why</th></tr>
+<tr><td>One or more cameras</td><td>Phone camera, IP camera or CCTV camera; night use needs an infrared (night-vision) camera in a weatherproof housing</td></tr>
+<tr><td>A small computer</td><td>Runs this program all day (a laptop or a small desktop is enough for a prototype)</td></tr>
+<tr><td>Internet at the farm</td><td>A 4G SIM router, so alerts can reach the farmer anywhere</td></tr>
+<tr><td>Power and backup</td><td>A power cut stops everything, so use a UPS or battery backup, and solar power if there is no mains supply</td></tr>
+<tr><td>A siren or loud speaker</td><td>To scare the animal; a relay can switch a real siren or a strobe light</td></tr>
+<tr><td>Motion sensors (optional)</td><td>Early warning from the fence (see the Sensors page)</td></tr>
+</table></div></section>
+
+<section class="card" style="margin-top:18px"><h2>Watching the dashboard from far away (optional)</h2>
+<p>Alerts already reach the farmer by Telegram. To also open this web page from home, connect the farmer's phone or laptop to the farm computer through a secure private link, using a tool such as Tailscale or a Cloudflare tunnel. Do not open a port on the router to the whole internet, and keep a strong password on the account.</p>
+<p class="muted">By default this program listens only on the same computer. To let other devices on the farm network reach it (for example the sensor boards), set <code>SMART_FARM_HOST=0.0.0.0</code> in start_farm.bat and use a Wi-Fi network with a password.</p></section>
+
+<section class="card" style="margin-top:18px"><h2>A big farm</h2>
+<ul>
+<li>Put the computer near the middle and use cables to the cameras where possible.</li>
+<li>A long-range outdoor Wi-Fi link can carry far cameras; LoRa (long-range radio) can carry the sensor messages over long distances, because they are tiny.</li>
+<li>Sensors cannot name the animal, so they only give the early warning; the cameras confirm.</li>
+</ul></section>
+
+<section class="card" style="margin-top:18px"><h2>When there is no internet at the farm</h2>
+<ul>
+<li>The camera, the detection, the siren, the lights and the incident log still work on the farm computer.</li>
+<li>Telegram needs internet. An SMS modem on the farm computer can send text alerts with only mobile signal (a future addition).</li>
+</ul></section>
+
+<div class="notice">This describes how a real installation would work. The current prototype runs on one computer and was tested with pictures, recorded video and a laptop, not on a deployed farm.</div>
+{% endblock %}

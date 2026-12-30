@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block title %}Analysing video · Smart Farm Protection{% endblock %}{% block content %}
+<div class="page-heading"><div><span class="eyebrow">ANALYSING</span><h1>Scanning your video</h1><p class="muted">File: {{ filename }}</p></div></div>
+<section class="card" style="max-width:720px">
+<h2 id="msg">Starting analysis…</h2>
+<div style="background:rgba(128,128,128,.25);border-radius:999px;height:16px;overflow:hidden;margin:18px 0">
+<div id="bar" style="height:100%;width:3%;background:linear-gradient(90deg,#5fd68a,#4aa3ff);border-radius:999px;transition:width .4s"></div></div>
+<p class="muted" id="sub">Sampling frames across the video and checking each animal.</p>
+<p id="err" style="display:none"><a class="button secondary" href="{{ url_for('monitor') }}">Back to monitor</a></p>
+</section>
+<script>
+var jobId = "{{ job_id }}";
+function poll(){
+  fetch("{{ url_for('job_status', job_id=job_id) }}").then(function(r){return r.json()}).then(function(j){
+    if (j.state === "done") { document.getElementById("bar").style.width="100%"; location.href = "{{ url_for('job_result', job_id=job_id) }}"; return; }
+    if (j.state === "error") { document.getElementById("msg").textContent = "Analysis failed"; document.getElementById("sub").textContent = j.error || "Unknown error"; document.getElementById("err").style.display = "block"; return; }
+    var pct = j.total ? Math.max(3, Math.round(100 * j.done / j.total)) : 3;
+    document.getElementById("bar").style.width = pct + "%";
+    document.getElementById("msg").textContent = "Analysing frame " + Math.min(j.done + 1, j.total) + " of " + j.total + "…";
+    setTimeout(poll, 500);
+  }).catch(function(){ setTimeout(poll, 1000); });
+}
+poll();
+</script>
+{% endblock %}

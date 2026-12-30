@@ -1,0 +1,1 @@
+Optional: copy your existing valid alarm.wav into this project root to enable local demo alarm playback.

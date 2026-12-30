@@ -1,0 +1,66 @@
+// Smart Farm Protection - farm siren / strobe switch (ESP32 + relay module)
+// Switches a siren or strobe light on and off when the farm computer asks for it over the farm Wi-Fi.
+//
+// Wiring (a 1-channel relay module):
+//   Relay VCC -> ESP32 VIN (5V)    Relay GND -> ESP32 GND    Relay IN -> ESP32 pin 26
+//   Siren: use a LOW-VOLTAGE (for example 12 V) siren. Connect its power through the relay's COM and NO contacts.
+//   Do NOT wire mains (230 V) power unless you are a qualified person.
+//
+// In the project's Settings page, set:
+//   Siren ON address : http://<this board's address>/on?key=<ACCESS_KEY>
+//   Siren OFF address: http://<this board's address>/off?key=<ACCESS_KEY>
+// The board's address is printed in the Serial Monitor when it starts.
+// Safety: the siren switches itself off after MAX_ON_MS, even if the computer never says "off".
+// This sketch has not been run on real hardware by the author of the project; test it on the bench first.
+
+#include <WiFi.h>
+#include <WebServer.h>
+
+const char* WIFI_SSID     = "YOUR_FARM_WIFI_NAME";
+const char* WIFI_PASSWORD = "YOUR_WIFI_PASSWORD";
+const char* ACCESS_KEY    = "change-this-key";          // anyone who knows it can switch the siren
+
+const int  RELAY_PIN        = 26;
+const bool RELAY_ACTIVE_LOW = true;                      // most relay modules switch ON when the pin goes LOW
+const unsigned long MAX_ON_MS = 60000;                   // never stay on longer than 60 seconds
+
+WebServer server(80);
+bool isOn = false;
+unsigned long onSince = 0;
+
+void setRelay(bool on) {
+  isOn = on;
+  digitalWrite(RELAY_PIN, (on != RELAY_ACTIVE_LOW) ? HIGH : LOW);
+  if (on) onSince = millis();
+}
+
+bool authorised() {
+  if (server.arg("key") == ACCESS_KEY) return true;
+  server.send(403, "text/plain", "wrong key");
+  return false;
+}
+
+void handleOn()     { if (authorised()) { setRelay(true);  server.send(200, "text/plain", "on"); } }
+void handleOff()    { if (authorised()) { setRelay(false); server.send(200, "text/plain", "off"); } }
+void handleStatus() { server.send(200, "text/plain", isOn ? "on" : "off"); }
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(RELAY_PIN, OUTPUT);
+  setRelay(false);                                       // always start switched off
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  Serial.print("Connecting to Wi-Fi");
+  while (WiFi.status() != WL_CONNECTED) { delay(500); Serial.print("."); }
+  Serial.print("\nBoard address: http://");
+  Serial.println(WiFi.localIP());
+  server.on("/on", handleOn);
+  server.on("/off", handleOff);
+  server.on("/status", handleStatus);
+  server.begin();
+}
+
+void loop() {
+  server.handleClient();
+  if (isOn && millis() - onSince > MAX_ON_MS) setRelay(false);       // safety timer
+  if (WiFi.status() != WL_CONNECTED) WiFi.reconnect();
+}

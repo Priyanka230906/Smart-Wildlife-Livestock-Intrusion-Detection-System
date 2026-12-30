@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Live Camera · Smart Farm Protection{% endblock %}{% block content %}
+<div class="page-heading"><div><span class="eyebrow">LIVE CAMERA</span><h1>Live camera monitor</h1><p class="muted">Real-time animal detection. Green box = livestock. Red box with INTRUSION DETECTED = wild animal.</p></div>
+<a class="button secondary" href="{{ url_for('monitor') }}">Back to monitor</a></div>
+<div class="card"><p><strong>Select camera:</strong></p>
+<p><a class="button {{ '' if src=='' else 'secondary' }}" href="{{ url_for('webcam_page') }}">Laptop webcam</a>
+{% for v in videos %}<a class="button {{ '' if src==v else 'secondary' }}" href="{{ url_for('webcam_page', src=v) }}">Farm camera {{ loop.index }}: {{ v }}</a> {% endfor %}
+{% if has_ipcam %}<a class="button {{ '' if src=='ipcam' else 'secondary' }}" href="{{ url_for('webcam_page', src='ipcam') }}">IP / RTSP camera</a>{% endif %}</p>
+<img src="{{ url_for('video_feed', src=src) }}" style="width:100%;max-width:960px;border-radius:8px" alt="Live camera feed"></div>
+{% if not videos %}<div class="notice">Tip: put short .mp4 clips of animals in the demo_videos folder to use them as simulated farm cameras.</div>{% endif %}
+<script>setInterval(function(){fetch('{{ url_for("camera_status") }}').then(function(r){return r.json()}).then(function(j){setAlert(j.state)}).catch(function(){})},400);</script>{% endblock %}
