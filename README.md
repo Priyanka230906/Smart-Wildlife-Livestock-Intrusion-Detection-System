@@ -32,7 +32,7 @@ Final-year BCA project that identifies animals in images and videos and flags in
 ## Author
 Priyanka K, BCA, MLA Academy of Higher Learning, Bengaluru
 
-## Red glow alert for intrusion animals
+## Red glow alert and siren for intrusion animals
 <img width="1366" height="768" alt="image" src="https://github.com/user-attachments/assets/8399f457-ba86-4d33-b357-1759807b6894" />
 
 ## Green glow alert for livestock animals
