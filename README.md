@@ -31,3 +31,12 @@ Final-year BCA project that identifies animals in images and videos and flags in
 
 ## Author
 Priyanka K, BCA, MLA Academy of Higher Learning, Bengaluru
+
+## Red glow alert for intrusion animals
+<img width="1366" height="768" alt="image" src="https://github.com/user-attachments/assets/8399f457-ba86-4d33-b357-1759807b6894" />
+
+## Green glow alert for livestock animals
+<img width="1366" height="768" alt="image" src="https://github.com/user-attachments/assets/f933bc5c-c126-4c31-82b7-113ab81c69b8" />
+
+## Humans marked with a purple box
+<img width="1366" height="768" alt="image" src="https://github.com/user-attachments/assets/c8c08cb7-38fd-4a2c-88b1-975b38f2d334" />
